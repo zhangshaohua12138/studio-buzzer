@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAF9F5">
+<title>现场抢答计分屏 · 工作室</title>
+<meta name="description" content="主屏出题、倒计时、选手按键抢答、主持人判分，全屏后就是会场那块屏。现场知识竞赛的演示版。">
+<meta name="application-name" content="现场抢答计分屏">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="现场抢答计分屏">
+<link rel="apple-touch-icon" href="assets/app-icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23CC785C'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23FAF9F5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=20261209c">
+<link rel="stylesheet" href="assets/tool.css?v=20261209c">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip mono" href="#main">跳到正文</a>
+
+<header class="app-top">
+  <div class="wrap nav">
+    <a class="brand" href="https://studio.jevious.top/" aria-label="工作室 首页">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30"/>
+        <rect x="8" y="8" width="6" height="6" fill="currentColor"/><rect x="18" y="8" width="6" height="6" fill="currentColor"/><rect x="8" y="18" width="6" height="6" fill="currentColor"/><rect x="18.9" y="18.9" width="4.2" height="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="brand-name">工作室</span>
+        <span class="brand-sub">GOV / ENTERPRISE</span>
+      </span>
+    </a>
+    <span class="app-title">现场抢答计分屏</span>
+    <div class="nav-tools">
+      <a class="ghost-link" href="https://studio.jevious.top/">
+        <span>返回官网</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </a>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="app-main">
+  <div class="wrap">
+    <div class="app-head">
+      <h1>抢答这一下，<em>手感比分数重要</em>。</h1>
+      <p class="lede">现场知识竞赛最容易出状况的就在抢答：谁先按的分不清，按键有半秒延迟，主持人一边念题一边记分。一个屏幕上就能把出题、倒计时、抢答、判分串起来，主持人一个人扛完。</p>
+      <div class="tl-note">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.2v4M8 4.9v.9"/></svg>
+        <span>右边六个号牌就是选手的按键，点一下算抢到，用键盘 1 到 6 也一样。题目和分数都是样例。现场换成实体按键盒，跑的还是一样的规则。</span>
+      </div>
+    </div>
+
+    <div class="tl-stage">
+      <aside class="tl-panel" aria-label="选手按键">
+        <div class="tl-panel-h"><b>选手台</b><span>6 个号牌</span></div>
+        <div class="bz-key" id="bzKeys"></div>
+        <p class="hint" style="margin-top:12px;font-size:11px;line-height:1.7;color:var(--muted)">真实比赛是六个实体按键盒，接在一台小主机上。这里用屏幕按钮代替，判顺序的逻辑一样。</p>
+
+        <div class="tl-panel-h" style="margin-top:20px"><b>主持人操作</b><span>一个屏搞定</span></div>
+        <div class="btn-row col" style="margin-top:0">
+          <button class="btn" type="button" id="bzStart">开始本题</button>
+          <button class="btn ghost sm" type="button" id="bzReveal">显示 / 隐藏答案</button>
+          <button class="btn ghost sm" type="button" id="bzRight">答对 · 加 10 分</button>
+          <button class="btn ghost sm" type="button" id="bzWrong">答错 · 扣 5 分，重新抢</button>
+          <button class="btn ghost sm" type="button" id="bzNext">下一题</button>
+          <button class="btn ghost sm" type="button" id="bzFull">全屏投出去</button>
+          <button class="btn ghost sm" type="button" id="bzReset">重置比赛</button>
+        </div>
+      </aside>
+
+      <section class="tl-output" aria-live="polite">
+        <div class="tl-bar">
+          <span class="tl-hint">会场主屏</span>
+          <span class="tl-hint" id="bzClock">—</span>
+        </div>
+
+        <div class="bz-main" id="bzMain">
+          <div class="bz-top">
+            <span><span class="bz-qno" id="bzNo">第 1 题 / 共 5 题</span> · 全场 6 支队伍</span>
+            <span id="bzTopic">安全生产知识竞赛 · 决赛</span>
+          </div>
+
+          <div class="bz-q">
+            <p class="type" id="bzType">单选题</p>
+            <h3 id="bzQ">点左边「开始本题」，屏幕先倒数三秒，然后开抢。</h3>
+            <div id="bzOpts" class="bz-opts"></div>
+          </div>
+
+          <div class="bz-timer" aria-hidden="true"><i id="bzBar"></i></div>
+          <div class="bz-state">
+            <span id="bzStatus">待开始</span>
+            <span class="bz-count" id="bzCount">--</span>
+            <span>答题限时 <b>15</b> 秒 · 抢到后 10 秒内作答</span>
+          </div>
+
+          <div class="bz-winner" id="bzWinner">
+            <span class="who" id="bzWho">—</span>
+            <span class="ms" id="bzMs">—</span>
+          </div>
+
+          <div class="bz-board" id="bzBoard"></div>
+        </div>
+
+        <div class="btn-row">
+          <span class="tl-hint" style="align-self:center">键盘 1-6 = 抢答，空格 = 开始本题</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="app-foot">
+<nav class="tool-switch" aria-label="小工具切换">
+      <span class="lb">更多小工具</span>
+        <a href="https://zhangshaohua12138.github.io/studio-material/">会议物料</a>
+        <a href="https://zhangshaohua12138.github.io/studio-checkin/">扫码签到</a>
+        <a href="https://zhangshaohua12138.github.io/studio-roster/">值班排班</a>
+        <a href="https://zhangshaohua12138.github.io/studio-track/">办事进度</a>
+        <a href="https://zhangshaohua12138.github.io/studio-survey/">满意度问卷</a>
+        <a href="./" aria-current="page">现场抢答</a>
+        <a href="https://zhangshaohua12138.github.io/studio-cert/">证书生成</a>
+        <a href="https://zhangshaohua12138.github.io/studio-lottery/">抽奖摇号</a>
+        <a href="https://zhangshaohua12138.github.io/studio-merge/">名单合并</a>
+        <a href="https://zhangshaohua12138.github.io/studio-wheel/">幸运大转盘</a>
+        <a href="https://zhangshaohua12138.github.io/studio-scratch/">刮刮卡</a>
+      <button class="btn ghost sm tool-print" type="button" data-print>打印当前结果</button>
+    </nav>
+      <p class="app-copy">© 2026 工作室 · 演示数据，不采集信息 · <a href="https://studio.jevious.top/">studio.jevious.top</a></p>
+    </div>
+  </div>
+</main>
+
+<script src="assets/main.js?v=20261209d"></script>
+<script src="assets/tool-buzzer.js?v=20261204b"></script>
+</body>
+</html>
