@@ -86,16 +86,24 @@
   state.history = [];
 
   var saveTimer = null;
+  function persistNow(){
+    BuzzerStore.set(STORE_KEY, {
+      teams: state.teams.map(function(t){ return { name: t.name, score: t.score }; }),
+      settings: state.settings,
+      round: state.round,
+      question: state.question
+    });
+  }
+  // 200ms 合并连续改分；标签页切走或关闭时立刻落盘，避免丢最后一笔
   function save(){
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function(){
-      BuzzerStore.set(STORE_KEY, {
-        teams: state.teams.map(function(t){ return { name: t.name, score: t.score }; }),
-        settings: state.settings,
-        round: state.round,
-        question: state.question
-      });
-    }, 200);
+    saveTimer = setTimeout(persistNow, 200);
+  }
+  function flushSave(){
+    if (!saveTimer) return;
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    persistNow();
   }
 
   function byId(id){
@@ -674,6 +682,8 @@
     });
 
     window.addEventListener("beforeprint", fillPrint);
+    document.addEventListener("visibilitychange", function(){ if (document.hidden) flushSave(); });
+    window.addEventListener("pagehide", flushSave);
     var printBtn = document.querySelector("[data-print]");
     if (printBtn) printBtn.addEventListener("click", fillPrint);
 
