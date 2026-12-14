@@ -1,6 +1,6 @@
 /* 离线缓存 · 现场抢答计分屏
    版本号带日期，改页面资源时同步加一，旧缓存会在 activate 阶段清掉。 */
-var VERSION = "20261214a";
+var VERSION = "20261214l";
 var CACHE = "studio-buzzer-" + VERSION;
 
 var ASSETS = [
@@ -12,6 +12,7 @@ var ASSETS = [
   "./assets/tool-buzzer.css",
   "./assets/main.js",
   "./assets/store-buzzer.js",
+  "./assets/studio-store.js",
   "./assets/tool-buzzer.js",
   "./assets/app-icon-192.png",
   "./assets/app-icon-512.png"
