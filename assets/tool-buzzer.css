@@ -1,0 +1,168 @@
+/* 现场抢答计分屏 · 本工具样式
+   公共排版 / 按钮 / 导航来自 style.css、tool.css；这里只管抢答区与它的控件。 */
+
+/* ---------- 顶部工具条 ---------- */
+.buz-toolbar{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:10px 16px; padding:14px 0 12px; border-bottom:1px solid var(--line); margin-bottom:18px;
+}
+.buz-toolbar-l,.buz-toolbar-r{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.buz-tag{
+  font-size:10px; letter-spacing:.12em; color:var(--muted);
+  border:1px solid var(--line); padding:5px 8px; line-height:1;
+}
+.buz-store{
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--muted); border:1px dashed var(--line); padding:6px 8px; line-height:1; white-space:nowrap;
+}
+.buz-store.is-online{ color:#3E8A56; border-color:rgba(93,184,114,.55); }
+
+/* ---------- 主体两栏 ---------- */
+.buz-stage{ display:grid; grid-template-columns:1.35fr .9fr; gap:16px; align-items:start; }
+
+.buz-main{
+  background:var(--dark-panel); color:var(--on-dark);
+  border:1px solid rgba(224,141,114,.22);
+  padding:clamp(14px,2.2vw,24px);
+  display:flex; flex-direction:column; gap:14px; min-height:400px;
+}
+.buz-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.buz-status, .buz-hint{ font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#A09D96; }
+.buz-status.on{ color:#5DB872; }
+.buz-status.warn{ color:#E08D72; }
+.buz-clock{
+  font-size:clamp(38px,6.4vw,64px); line-height:.9; font-variant-numeric:tabular-nums;
+  color:#FAF9F5; letter-spacing:-.02em;
+}
+.buz-clock.hot{ color:#E08D72; }
+.buz-clock.done{ color:#8C877D; }
+
+.buz-q{
+  margin:0; font-family:var(--serif); font-size:clamp(15px,1.9vw,20px); line-height:1.55;
+  color:#EDEAE3; min-height:2.6em;
+}
+.buz-winner{
+  border-top:1px solid rgba(250,249,245,.12); border-bottom:1px solid rgba(250,249,245,.12);
+  padding:10px 0; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#8C877D;
+}
+.buz-winner.on{ color:#5DB872; }
+.buz-winner.warn{ color:#E08D72; }
+.buz-winner b{ font-size:15px; letter-spacing:0; text-transform:none; font-weight:500; }
+
+/* 号牌 */
+.buz-teams{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.buz-team{
+  appearance:none; text-align:left; cursor:pointer; color:inherit; background:transparent;
+  border:1px solid rgba(250,249,245,.16); padding:9px 10px; display:flex; flex-direction:column; gap:4px;
+  transition:background .15s, border-color .15s, opacity .15s; font-family:inherit;
+}
+.buz-team:hover{ border-color:rgba(250,249,245,.4); }
+.buz-team .no{ font-family:var(--mono); font-size:9px; letter-spacing:.16em; color:#8C877D; }
+.buz-team .nm{ font-size:12.5px; color:#EDEAE3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.buz-team .sc{ font-family:var(--mono); font-size:16px; color:#FAF9F5; font-variant-numeric:tabular-nums; }
+.buz-team.hit{ border-color:#5DB872; background:rgba(93,184,114,.14); }
+.buz-team.hit .sc{ color:#8FE3A6; }
+.buz-team.off{ opacity:.45; }
+.buz-team.ban{ opacity:.4; cursor:not-allowed; }
+.buz-team.head{ border-color:var(--accent); }
+
+.buz-judge{ display:flex; flex-wrap:wrap; gap:8px; }
+.buz-judge .btn{ background:#FAF9F5; color:#141413; border-color:#FAF9F5; }
+.buz-judge .btn.ghost{ background:transparent; color:#EDEAE3; border-color:rgba(250,249,245,.28); }
+.buz-judge .btn b{ font-family:var(--mono); font-weight:500; }
+.buz-hint{ margin:0; padding-top:2px; }
+
+/* ---------- 右侧设置 ---------- */
+.buz-side{ display:flex; flex-direction:column; gap:14px; }
+.buz-block{ border:1px solid var(--line); background:var(--bg-2); padding:14px; }
+.buz-block h3{
+  margin:0 0 10px; font-family:var(--serif); font-size:14px; font-weight:500; color:var(--ink);
+  display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+}
+.buz-block h3 .mono{ font-size:9.5px; letter-spacing:.12em; color:var(--muted); }
+.buz-tip{ margin:10px 0 0; font-size:11.5px; line-height:1.6; color:var(--muted); }
+
+.buz-editor{ display:flex; flex-direction:column; gap:6px; }
+.buz-row{ display:grid; grid-template-columns:16px minmax(0,1fr) 56px auto; align-items:center; gap:6px; }
+.buz-row .no{ font-family:var(--mono); font-size:10px; color:var(--muted); }
+.buz-row input{ width:100%; }
+.buz-editor input{
+  font-family:var(--sans); font-size:12.5px; color:var(--ink); background:var(--bg);
+  border:1px solid var(--line); padding:5px 7px; border-radius:0;
+}
+.buz-editor input.sc{ font-family:var(--mono); text-align:right; font-variant-numeric:tabular-nums; }
+.buz-row .adj{ display:flex; gap:2px; }
+.buz-row .adj button{
+  width:22px; height:24px; padding:0; font-family:var(--mono); font-size:12px; cursor:pointer;
+  background:var(--bg); color:var(--muted); border:1px solid var(--line);
+}
+.buz-row .adj button:hover{ color:var(--accent); border-color:var(--accent); }
+
+.buz-field{ display:flex; flex-direction:column; gap:5px; font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.buz-field input{
+  font-family:var(--sans); font-size:12.5px; text-transform:none; letter-spacing:0; color:var(--ink);
+  background:var(--bg); border:1px solid var(--line); padding:6px 8px; width:100%;
+}
+.buz-field + .buz-field{ margin-top:10px; }
+.buz-nums{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
+.buz-nums .buz-field{ margin-top:0; }
+.buz-nums input{ font-family:var(--mono); }
+
+.buz-seg{ display:flex; }
+.buz-seg button{
+  flex:1; font-family:var(--mono); font-size:11px; padding:6px 0; cursor:pointer;
+  background:var(--bg); color:var(--muted); border:1px solid var(--line); margin-left:-1px;
+}
+.buz-seg button[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:#fff; }
+
+/* ---------- 轮次记录 ---------- */
+.buz-history{ margin-top:18px; border:1px solid var(--line); }
+.buz-history-h{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px; border-bottom:1px solid var(--line);
+  font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+}
+.buz-history-body{ overflow-x:auto; }
+.buz-history table{ width:100%; border-collapse:collapse; font-size:12.5px; min-width:520px; }
+.buz-history th, .buz-history td{ padding:8px 12px; text-align:left; border-bottom:1px solid var(--line); }
+.buz-history th{ font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:400; }
+.buz-history td.num, .buz-history th.num{ text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; }
+.buz-history tbody tr:last-child td{ border-bottom:0; }
+.buz-history td.ok{ color:#3E8A56; }
+.buz-history td.bad{ color:var(--accent-2); }
+.buz-history td.mute{ color:var(--muted); }
+.buz-empty{ margin:0; padding:16px 14px; font-size:12.5px; color:var(--muted); }
+
+/* ---------- 打印用记分表 ---------- */
+.print-sheet{ display:none; }
+.print-sheet h1{ font-family:var(--serif); font-size:20px; margin:0 0 6px; }
+.print-sheet .ps-meta{ font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:#555; margin-bottom:14px; }
+.print-sheet h2{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#555; margin:18px 0 8px; font-weight:400; }
+.print-sheet table{ width:100%; border-collapse:collapse; font-size:12px; }
+.print-sheet th, .print-sheet td{ border:1px solid #bbb; padding:6px 8px; text-align:left; }
+.print-sheet th{ background:#f0efeb; font-family:var(--mono); font-size:10px; letter-spacing:.1em; font-weight:400; }
+.print-sheet td.num, .print-sheet th.num{ text-align:right; font-family:var(--mono); }
+
+@media print{
+  .app-top, .skip, .progress, .buz-toolbar, .buz-stage, .buz-history, .manual, .app-foot{ display:none !important; }
+  .print-sheet{ display:block !important; }
+  body{ background:#fff !important; color:#141413 !important; }
+  .app-main{ padding:0 !important; }
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 980px){
+  .buz-stage{ grid-template-columns:1fr; }
+  .buz-main{ min-height:0; }
+}
+@media (max-width: 640px){
+  .buz-teams{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .buz-toolbar{ flex-direction:column; align-items:flex-start; }
+  .buz-toolbar-r .btn{ flex:1 1 auto; }
+  .buz-nums{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .buz-clock{ font-size:44px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .buz-team{ transition:none; }
+}

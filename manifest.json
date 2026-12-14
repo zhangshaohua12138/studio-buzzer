@@ -1,14 +1,15 @@
 {
   "name": "现场抢答计分屏 · 工作室",
-  "short_name": "现场抢答计分屏",
-  "description": "主屏出题、倒计时、选手按键抢答、主持人判分，全屏后就是会场那块屏。现场知识竞赛的演示版。",
+  "short_name": "抢答计分屏",
+  "description": "6 组键盘抢答、出题倒计时、抢跑扣分、轮次记录、CSV 导出与打印记分表。纯前端，数据可存本机或接服务端。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#05070A",
-  "theme_color": "#05070A",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
       "src": "assets/app-icon-192.png",

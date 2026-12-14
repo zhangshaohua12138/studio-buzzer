@@ -6,16 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FAF9F5">
 <title>现场抢答计分屏 · 工作室</title>
-<meta name="description" content="主屏出题、倒计时、选手按键抢答、主持人判分，全屏后就是会场那块屏。现场知识竞赛的演示版。">
+<meta name="description" content="现场抢答计分：6 组键盘抢答、出题倒计时、抢跑扣分、轮次记录、CSV 导出与打印记分表。纯前端，数据可存本机或接服务端。">
 <meta name="application-name" content="现场抢答计分屏">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="现场抢答计分屏">
+<meta name="apple-mobile-web-app-title" content="抢答计分屏">
 <link rel="apple-touch-icon" href="assets/app-icon-192.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23CC785C'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23FAF9F5' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=20261209c">
-<link rel="stylesheet" href="assets/tool.css?v=20261209c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23CC785C'/%3E%3Cpath d='M10 20V9l12 6-12 5z' fill='%23FAF9F5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=20261214a">
+<link rel="stylesheet" href="assets/tool.css?v=20261214a">
+<link rel="stylesheet" href="assets/tool-buzzer.css?v=20261214a">
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -48,86 +49,148 @@
 
 <main id="main" class="app-main">
   <div class="wrap">
-    
 
-    <div class="tl-stage">
-      <aside class="tl-panel" aria-label="选手按键">
-        <div class="tl-panel-h"><b>选手台</b><span>6 个号牌</span></div>
-        <div class="bz-key" id="bzKeys"></div>
-        <p class="hint" style="margin-top:12px;font-size:11px;line-height:1.7;color:var(--muted)">真实比赛是六个实体按键盒，接在一台小主机上。这里用屏幕按钮代替，判顺序的逻辑一样。</p>
-
-        <div class="tl-panel-h" style="margin-top:20px"><b>主持人操作</b><span>一个屏搞定</span></div>
-        <div class="btn-row col" style="margin-top:0">
-          <button class="btn" type="button" id="bzStart">开始本题</button>
-          <button class="btn ghost sm" type="button" id="bzReveal">显示 / 隐藏答案</button>
-          <button class="btn ghost sm" type="button" id="bzRight">答对 · 加 10 分</button>
-          <button class="btn ghost sm" type="button" id="bzWrong">答错 · 扣 5 分，重新抢</button>
-          <button class="btn ghost sm" type="button" id="bzNext">下一题</button>
-          <button class="btn ghost sm" type="button" id="bzFull">全屏投出去</button>
-          <button class="btn ghost sm" type="button" id="bzReset">重置比赛</button>
-        </div>
-      </aside>
-
-      <section class="tl-output" aria-live="polite">
-        <div class="tl-bar">
-          <span class="tl-hint">会场主屏</span>
-          <span class="tl-hint" id="bzClock">—</span>
-        </div>
-
-        <div class="bz-main" id="bzMain">
-          <div class="bz-top">
-            <span><span class="bz-qno" id="bzNo">第 1 题 / 共 5 题</span> · 全场 6 支队伍</span>
-            <span id="bzTopic">安全生产知识竞赛 · 决赛</span>
-          </div>
-
-          <div class="bz-q">
-            <p class="type" id="bzType">单选题</p>
-            <h3 id="bzQ">点左边「开始本题」，屏幕先倒数三秒，然后开抢。</h3>
-            <div id="bzOpts" class="bz-opts"></div>
-          </div>
-
-          <div class="bz-timer" aria-hidden="true"><i id="bzBar"></i></div>
-          <div class="bz-state">
-            <span id="bzStatus">待开始</span>
-            <span class="bz-count" id="bzCount">--</span>
-            <span>答题限时 <b>15</b> 秒 · 抢到后 10 秒内作答</span>
-          </div>
-
-          <div class="bz-winner" id="bzWinner">
-            <span class="who" id="bzWho">—</span>
-            <span class="ms" id="bzMs">—</span>
-          </div>
-
-          <div class="bz-board" id="bzBoard"></div>
-        </div>
-
-        <div class="btn-row">
-          <span class="tl-hint" style="align-self:center">键盘 1-6 = 抢答，空格 = 开始本题</span>
-        </div>
-      </section>
+    <div class="buz-toolbar">
+      <div class="buz-toolbar-l">
+        <span class="buz-store" id="storeBadge" title="数据存储位置">本地模式</span>
+        <span class="buz-tag mono" id="roundTag">第 1 题</span>
+        <span class="buz-tag mono" id="sessionNote">场次 —</span>
+      </div>
+      <div class="buz-toolbar-r">
+        <button class="btn sm" type="button" id="startBtn">开始计时</button>
+        <button class="btn ghost sm" type="button" id="nextBtn">下一题</button>
+        <button class="btn ghost sm" type="button" id="soundBtn" aria-pressed="true">声音：开</button>
+        <button class="btn ghost sm" type="button" id="fullBtn">全屏</button>
+        <button class="btn ghost sm" type="button" data-print>打印记分表</button>
+        <button class="btn ghost sm" type="button" id="csvBtn">导出 CSV</button>
+        <button class="btn ghost sm" type="button" id="resetBtn">重置比赛</button>
+      </div>
     </div>
 
+    <div class="buz-stage">
+      <section class="buz-main" id="buzMain" aria-label="抢答区">
+        <div class="buz-head">
+          <span class="buz-status mono" id="statusLine">待开始</span>
+          <span class="buz-clock mono" id="timer">20.0</span>
+        </div>
+
+        <p class="buz-q" id="qText">第 1 题 · 点「开始计时」出题</p>
+
+        <div class="buz-winner" id="winner" aria-live="polite">
+          <span class="mono">等待抢答</span>
+        </div>
+
+        <div class="buz-teams" id="teams"></div>
+
+        <div class="buz-judge">
+          <button class="btn sm" type="button" id="rightBtn">判对 <b id="rightLbl">+10</b></button>
+          <button class="btn ghost sm" type="button" id="wrongBtn">判错 <b id="wrongLbl">−5</b></button>
+          <button class="btn ghost sm" type="button" id="undoBtn">撤销本题</button>
+        </div>
+
+        <p class="buz-hint mono">1-6 抢答 · 空格 开始 · J 判对 · K 判错 · N 下一题</p>
+      </section>
+
+      <aside class="buz-side">
+        <div class="buz-block">
+          <h3>队伍与分数<span class="mono" id="teamCount">6 组</span></h3>
+          <div class="buz-editor" id="teamEditor"></div>
+          <p class="buz-tip">名字直接改；分数可手填或用 − / + 微调。</p>
+        </div>
+
+        <div class="buz-block">
+          <h3>本题设置</h3>
+          <label class="buz-field" for="qInput">题干（可空，只用于记录）
+            <input type="text" id="qInput" maxlength="60" placeholder="例：安全生产月是几月">
+          </label>
+          <div class="buz-field">
+            <span>出题倒计时</span>
+            <div class="buz-seg" id="secSeg" role="group" aria-label="倒计时秒数">
+              <button type="button" data-sec="10" aria-pressed="false">10 秒</button>
+              <button type="button" data-sec="20" aria-pressed="true">20 秒</button>
+              <button type="button" data-sec="30" aria-pressed="false">30 秒</button>
+            </div>
+          </div>
+          <div class="buz-nums">
+            <label class="buz-field" for="rightIn">答对 +<input type="number" id="rightIn" min="0" max="100" step="1" value="10"></label>
+            <label class="buz-field" for="wrongIn">答错 −<input type="number" id="wrongIn" min="0" max="100" step="1" value="5"></label>
+            <label class="buz-field" for="penaltyIn">抢跑 −<input type="number" id="penaltyIn" min="0" max="100" step="1" value="5"></label>
+          </div>
+          <p class="buz-tip">抢跑 = 没开始计时就按键：扣分并禁答本题。</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="buz-history">
+      <div class="buz-history-h">
+        <span>轮次记录</span>
+        <span class="mono" id="histCount">0 条</span>
+      </div>
+      <div class="buz-history-body">
+        <table id="histTable">
+          <thead>
+            <tr><th>题号</th><th>抢答</th><th>用时</th><th>判定</th><th class="num">得分</th><th>题干</th></tr>
+          </thead>
+          <tbody id="histBody"></tbody>
+        </table>
+        <p class="buz-empty" id="histEmpty">还没有记录。开始计时并抢答后，这里会按题列出。</p>
+      </div>
+    </section>
+
+    <section class="print-sheet" id="printSheet" aria-hidden="true"></section>
+
+    <details class="manual" id="manual">
+      <summary>使用说明</summary>
+      <div class="manual-grid">
+        <div>
+          <h4>适用场景</h4>
+          <ul>
+            <li>知识竞赛、安全月答题、业务培训的现场抢答环节。</li>
+            <li>一台电脑接投影当主屏，主持人用键盘或鼠标操作。</li>
+            <li>没有实体抢答器时，用 6 台手机浏览器当按键机（接服务端模式）。</li>
+            <li>赛后要留痕：导出 CSV 或打印一份记分表存档。</li>
+          </ul>
+        </div>
+        <div>
+          <h4>怎么操作</h4>
+          <ul>
+            <li>先在右侧改队伍名称；答对 / 答错 / 抢跑分值也在这里调。</li>
+            <li>点「开始计时」出题，队员按 1-6（或点屏幕上的号牌）抢答，先按的锁定其他人。</li>
+            <li>主持人按 J 判对、K 判错，分数立刻变化并写进轮次记录。</li>
+            <li>「下一题」进入下一题；「撤销本题」把本题的分数与记录一起回退。</li>
+            <li>全部结束用「导出 CSV」或「打印记分表」留存。</li>
+          </ul>
+        </div>
+        <div>
+          <h4>注意事项</h4>
+          <ul>
+            <li>没按「开始计时」就按键算抢跑：扣分并禁答本题，重新出题才恢复。</li>
+            <li>倒计时结束没人抢答，本题记为「超时」，不计分。</li>
+            <li>默认本地模式，数据只在本机浏览器；换设备要共享请接服务端（见 README）。</li>
+            <li>声音需要浏览器允许播放，部分浏览器首次要点一下页面。</li>
+            <li>刷新不会丢分数和记录，但正在进行的题目会回到待开始状态。</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
     <div class="app-foot">
-<nav class="tool-switch" aria-label="小工具切换">
-      <span class="lb">更多小工具</span>
-        <a href="https://zhangshaohua12138.github.io/studio-material/">会议物料</a>
-        <a href="https://zhangshaohua12138.github.io/studio-checkin/">扫码签到</a>
-        <a href="https://zhangshaohua12138.github.io/studio-roster/">值班排班</a>
-        <a href="https://zhangshaohua12138.github.io/studio-track/">办事进度</a>
-        <a href="https://zhangshaohua12138.github.io/studio-survey/">满意度问卷</a>
-        <a href="./" aria-current="page">现场抢答</a>
-        <a href="https://zhangshaohua12138.github.io/studio-cert/">证书生成</a>
-        <a href="https://zhangshaohua12138.github.io/studio-lottery/">抽奖摇号</a>
-        <a href="https://zhangshaohua12138.github.io/studio-merge/">名单合并</a>
-        <a href="https://zhangshaohua12138.github.io/studio-wheel/">幸运大转盘</a>
-        <a href="https://zhangshaohua12138.github.io/studio-scratch/">刮刮卡</a>
-      <button class="btn ghost sm tool-print" type="button" data-print>打印当前结果</button>
-    </nav>
+      <nav class="tool-switch" aria-label="更多工具">
+        <span class="lb">更多工具</span>
+        <a href="https://zhangshaohua12138.github.io/studio-quiz/">答题 H5</a>
+        <a href="https://zhangshaohua12138.github.io/studio-wheel/">抽奖转盘</a>
+        <a href="https://zhangshaohua12138.github.io/studio-checkin/">签到</a>
+        <a href="https://zhangshaohua12138.github.io/studio-roster/">排班</a>
+        <a href="https://zhangshaohua12138.github.io/studio-board/">实时大屏</a>
+        <a href="./" aria-current="page">抢答计分</a>
+        <a href="https://studio.jevious.top/">全部小系统</a>
+      </nav>
     </div>
   </div>
 </main>
 
-<script src="assets/main.js?v=20261209d"></script>
-<script src="assets/tool-buzzer.js?v=20261204b"></script>
+<script src="assets/main.js?v=20261214a"></script>
+<script src="assets/store-buzzer.js?v=20261214a"></script>
+<script src="assets/tool-buzzer.js?v=20261214a"></script>
 </body>
 </html>
