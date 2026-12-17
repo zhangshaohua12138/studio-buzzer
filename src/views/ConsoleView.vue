@@ -255,7 +255,10 @@ watch(phase, (p, prev) => {
 .winner-name { font-size: 34px; font-weight: 800; line-height: 1.25; }
 .winner-name.dim { opacity: 0.85; font-size: 24px; }
 .winner-time { font-size: 14px; opacity: 0.92; }
-.console-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.console-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+/* 左右两列底边对齐：每列最后一张卡撑满剩余高度 */
+.console-main, .console-side { display: flex; flex-direction: column; min-width: 0; }
+.console-main > .block:last-child, .console-side > .block:last-child { flex: 1; margin-bottom: 0; }
 .block { margin-bottom: 16px; }
 .hint { margin-left: 12px; }
 .control-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
@@ -276,7 +279,9 @@ li.winner .buzz-rank { background: linear-gradient(135deg, #ffb84d, #ff8a3d); }
 .buzz-name { font-weight: 700; font-size: 16px; color: #1d2b3a; }
 .buzz-time { margin-left: auto; color: #7d90a6; font-variant-numeric: tabular-nums; }
 .entry-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-weight: 600; color: #42566b; }
-.entry-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.entry-btns { display: flex; gap: 10px; flex-wrap: nowrap; }
+.entry-btns .el-button { flex: none; white-space: nowrap; }
+.control-row .el-button, .judge-row .el-button { flex: none; white-space: nowrap; }
 .entry-tip { margin: 12px 0 0; line-height: 1.7; }
 @media (max-width: 1080px) { .console-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {

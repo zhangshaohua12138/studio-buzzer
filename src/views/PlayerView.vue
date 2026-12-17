@@ -43,6 +43,7 @@ async function loadInfo() {
     if (props.joinToken) {
       const data = await api.publicJoinInfo(props.joinToken)
       info.value = data.room
+      if (data.room?.title) document.title = `${data.room.title} · 现场抢答`
       const saved = getPlayerSession(props.joinToken)
       if (saved?.playerToken) {
         session.value = saved
@@ -175,7 +176,7 @@ const buzzButton = computed(() => {
         <label v-if="!props.joinToken" class="field">
           <span>房间码</span>
           <el-input
-            v-model="code" size="large" maxlength="6" placeholder="大屏上的 6 位房间码"
+            v-model="code" size="large" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="大屏上的 6 位房间码"
             class="code-input" @keyup.enter="join"
           />
         </label>
@@ -247,8 +248,8 @@ const buzzButton = computed(() => {
 
 <style scoped>
 .player-page {
-  min-height: 100dvh; box-sizing: border-box;
-  padding: 20px 16px 40px; max-width: 640px; margin: 0 auto;
+  min-height: 100vh; min-height: 100dvh; box-sizing: border-box;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto;
   background:
     radial-gradient(560px 300px at 90% -6%, rgba(147, 197, 253, 0.5), transparent 60%),
     linear-gradient(165deg, #eaf3ff 0%, #f4f9ff 48%, #e9f2ff 100%);
@@ -258,7 +259,7 @@ const buzzButton = computed(() => {
 .player-head { text-align: center; margin: 10px 0 20px; }
 .brand { font-size: 12px; letter-spacing: 0.3em; color: #7d90a6; }
 .player-head h1 { margin: 8px 0 6px; font-size: 26px; line-height: 1.3; }
-.head-sub { margin: 0; color: #7d90a6; font-size: 14px; }
+.head-sub { margin: 0; color: #5b7ba3; font-size: 15px; line-height: 1.7; }
 .join-card, .panel {
   background: rgba(255, 255, 255, 0.94); border-radius: 18px; padding: 22px 20px;
   border: 1px solid rgba(190, 215, 248, 0.55);
@@ -266,7 +267,7 @@ const buzzButton = computed(() => {
   margin-bottom: 16px;
 }
 .field { display: block; margin-bottom: 16px; }
-.field span { display: block; margin-bottom: 8px; font-weight: 700; color: #42566b; }
+.field span { display: block; margin-bottom: 8px; font-size: 15.5px; font-weight: 700; color: #42566b; }
 .code-input :deep(input) {
   text-transform: uppercase; letter-spacing: 0.35em; font-weight: 800; text-align: center; font-size: 20px;
 }
@@ -279,12 +280,12 @@ const buzzButton = computed(() => {
 }
 .me-name { font-size: 18px; font-weight: 800; }
 .me-score { color: #2f7bff; font-weight: 800; }
-.me-phase { margin-left: auto; color: #7d90a6; font-size: 13px; }
+.me-phase { margin-left: auto; color: #5b7ba3; font-size: 14px; }
 .question {
   text-align: center; font-size: 20px; font-weight: 700; line-height: 1.5;
   margin: 6px 4px 16px;
 }
-.buzz-btn {
+.buzz-btn { -webkit-touch-callout: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   width: min(300px, 78vw); aspect-ratio: 1; border-radius: 50%;
   margin: 10px auto 14px; border: none; cursor: pointer; color: #fff;
@@ -324,6 +325,6 @@ li.winner .rank { background: linear-gradient(135deg, #ffb84d, #ff8a3d); }
 .btime { margin-left: auto; color: #7d90a6; font-variant-numeric: tabular-nums; }
 .leave-link {
   display: block; margin: 6px auto 0; background: none; border: none; cursor: pointer;
-  color: #7d90a6; font-size: 13px; text-decoration: underline; font-family: inherit;
+  min-height: 48px; padding: 12px 20px; color: #5b7ba3; font-size: 14.5px; text-decoration: underline; font-family: inherit;
 }
 </style>

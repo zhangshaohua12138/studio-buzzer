@@ -126,7 +126,7 @@ function phaseTag(phase) {
           </template>
         </el-table-column>
         <el-table-column prop="playerCount" label="选手数" width="90" align="center" />
-        <el-table-column label="操作" min-width="300" align="right">
+        <el-table-column label="操作" width="336" align="right" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" size="small" :icon="DataBoard" @click="emit('open-room', row, 'console')">控制台</el-button>
             <el-button size="small" :icon="Monitor" @click="emit('open-room', row, 'share')">二维码</el-button>

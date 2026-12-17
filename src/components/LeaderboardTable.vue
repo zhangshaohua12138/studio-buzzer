@@ -33,7 +33,7 @@ defineProps({
     <el-table-column label="分数" width="90" align="center">
       <template #default="{ row }"><strong class="score">{{ row.score }}</strong></template>
     </el-table-column>
-    <el-table-column v-if="$slots.actions" label="操作" min-width="230" align="right">
+    <el-table-column v-if="$slots.actions" label="操作" width="372" align="right" fixed="right">
       <template #default="{ row }"><slot name="actions" :row="row" /></template>
     </el-table-column>
   </el-table>

@@ -115,7 +115,10 @@ async function copy(text, label) {
 </template>
 
 <style scoped>
-.share-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+.share-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: stretch; }
+/* 并排两卡等高：卡体撑满、底部换码按钮贴底对齐 */
+.share-grid .el-card { height: 100%; display: flex; flex-direction: column; }
+.share-grid .el-card :deep(.el-card__body) { flex: 1; display: flex; flex-direction: column; }
 .code-box {
   margin-top: 18px; padding: 16px; text-align: center;
   background: #f4f9ff; border: 1px dashed #bfd7ff; border-radius: 14px;
@@ -126,8 +129,10 @@ async function copy(text, label) {
   font-size: 40px; font-weight: 800; letter-spacing: 0.28em; text-indent: 0.28em;
   color: #2f7bff; margin: 6px 0 12px;
 }
-.code-actions, .screen-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.code-actions, .screen-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: nowrap; }
 .screen-actions { margin-top: 16px; }
 .tip { margin: 14px 0 0; line-height: 1.7; }
-.danger-row { margin-top: 18px; padding-top: 16px; border-top: 1px dashed #dbe7f7; text-align: center; }
+.danger-row { margin-top: auto; padding-top: 16px; border-top: 1px dashed #dbe7f7; text-align: center; }
+.code-actions .el-button, .screen-actions .el-button, .danger-row .el-button { flex: none; white-space: nowrap; }
+@media (max-width: 560px) { .code-actions, .screen-actions { flex-wrap: wrap; } }
 </style>
